@@ -10,7 +10,7 @@ public class Version extends BaseEntity {
 
     private int versionNumber;
 
-    @NotBlank
+    @NotBlank (message = "Content cannot be empty")
     @Column(length = 10000)
     private String content;
 

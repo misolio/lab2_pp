@@ -3,6 +3,7 @@ package com.example.dms.controller;
 import com.example.dms.model.Document;
 import com.example.dms.model.User;
 import com.example.dms.service.WorkflowService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,14 +17,14 @@ public class WorkflowController {
     }
 
     @PostMapping("/create")
-    public Document createDocument(@RequestBody Document document) {
+    public Document createDocument(@Valid @RequestBody Document document) {
         User user = new User();
         user.setId(1L);
 
         return workflowService.createDocument(document, user);
     }
 
-    @PostMapping("/{id}/approve")
+    @PostMapping ("/{id}/approve")
     public Document approve(@PathVariable Long id) {
 
         User user = new User();

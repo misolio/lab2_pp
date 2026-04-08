@@ -1,4 +1,5 @@
 package com.example.dms.model;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -7,12 +8,13 @@ import java.time.LocalDateTime;
 public class Document extends BaseEntity{
     @ManyToOne
     private Status status;
-    @NotBlank
+    @NotBlank (message = "Title cannot be empty")
     private String title;
-    @NotBlank
+    @NotBlank (message = "Content cannot be empty")
     @Column(length = 10000)
     private String content;
     @OneToOne(mappedBy = "document", cascade = CascadeType.ALL)
+    @JsonManagedReference
     private AuditLog auditLog;
     private LocalDateTime createdAt;
 
@@ -45,8 +47,5 @@ public class Document extends BaseEntity{
     public AuditLog getAuditLog() { return auditLog; }
 
     public void setAuditLog(AuditLog auditLog) { this.auditLog = auditLog; }
-//    @PrePersist
-//    public void onCreate() {
-//        this.createdAt = LocalDateTime.now();
-//    }
+
 }

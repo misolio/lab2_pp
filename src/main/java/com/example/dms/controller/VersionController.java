@@ -4,6 +4,7 @@ import com.example.dms.model.Document;
 import com.example.dms.model.User;
 import com.example.dms.model.Version;
 import com.example.dms.service.VersionService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,25 +13,25 @@ import java.util.List;
 @RequestMapping("/versions")
 public class VersionController {
 
-    private final VersionService versionService;
+    private final VersionService service;
 
     public VersionController(VersionService versionService) {
-        this.versionService = versionService;
+        this.service = versionService;
     }
 
     @GetMapping
     public List<Version> getAll() {
-        return versionService.getAll();
+        return service.getAll();
     }
 
     @GetMapping("/{id}")
     public Version getById(@PathVariable long id) {
-        return versionService.getById(id);
+        return service.getById(id);
     }
 
     @PostMapping
-    public Version create(@RequestBody VersionRequest request) {
-        return versionService.createVersion(request.getDocument(), request.getContent(), request.getUser());
+    public Version create(@Valid @RequestBody VersionRequest request) {
+        return service.createVersion(request.getDocument(), request.getContent(), request.getUser());
     }
 
     public static class VersionRequest {
@@ -46,5 +47,11 @@ public class VersionController {
 
         public User getUser() { return user; }
         public void setUser(User user) { this.user = user; }
+    }
+
+    @DeleteMapping ("/{id}")
+    public void delete(@PathVariable long id) {
+        Version version = service.getById(id);
+        service.delete(version);
     }
 }

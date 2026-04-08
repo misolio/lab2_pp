@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 
 @Entity
 public class Status extends BaseEntity {
-    @NotBlank
+    @NotBlank (message = "Name cannot be empty")
     private String name;
 
     public Status() {}

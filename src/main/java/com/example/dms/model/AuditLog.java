@@ -1,5 +1,6 @@
 package com.example.dms.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public class AuditLog extends BaseEntity {
 
     @OneToOne
     @JoinColumn(name = "document_id")
+    @JsonBackReference
     private Document document;
 
     @OneToMany(mappedBy = "auditLog", cascade = CascadeType.ALL)

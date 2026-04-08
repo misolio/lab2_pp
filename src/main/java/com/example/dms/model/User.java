@@ -9,9 +9,9 @@ import java.util.List;
 @Entity
 @Table(name = "user_")
 public class User extends BaseEntity {
-    @NotBlank
+    @NotBlank (message = "Name cannot be empty")
     private String name;
-    @NotBlank
+    @NotBlank (message = "Full name cannot be empty")
     private String fullName;
     @ManyToMany
     @JoinTable(

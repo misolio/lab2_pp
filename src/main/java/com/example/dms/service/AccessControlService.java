@@ -16,8 +16,6 @@ public class AccessControlService {
         if (!hasRole) {
             throw new RuntimeException("Access denied");
         }
-
-
     }
     public void checkCanCreate(User user) {
 

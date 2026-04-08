@@ -1,6 +1,8 @@
 package com.example.dms.service;
 
+import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.AuditLog;
+import com.example.dms.model.Document;
 import com.example.dms.model.User;
 import com.example.dms.model.Version;
 import com.example.dms.repository.AuditRepository;
@@ -23,18 +25,20 @@ public class AuditService {
 
     public AuditLog getById(long id) {
         return auditRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("AuditLog not found"));
+                .orElseThrow(() -> new NotFoundException("AuditLog not found"));
     }
 
     public AuditLog create(AuditLog auditLog) {
         return auditRepository.save(auditLog);
     }
 
-    public AuditLog log(String action, User user) {
+    public AuditLog log(String action, Document document, User user) {
         AuditLog audit = new AuditLog();
         audit.setAction(action);
         audit.setUser(user);
+        audit.setDocument(document);
         audit.setTimestamp(LocalDateTime.now());
+
         return auditRepository.save(audit);
     }
 
@@ -43,5 +47,13 @@ public class AuditService {
         auditLog.getVersions().add(version);
         auditRepository.save(auditLog);
         return version;
+    }
+
+    public AuditLog update(AuditLog auditLog){
+        return auditRepository.save(auditLog);
+    }
+
+    public  void delete (AuditLog auditLog){
+        auditRepository.delete(auditLog);
     }
 }

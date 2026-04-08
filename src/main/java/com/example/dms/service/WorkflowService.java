@@ -31,22 +31,32 @@ public class WorkflowService {
         this.statusRepository = statusRepository;
         this.versionRepository = versionRepository;
     }
-
     public Document approveDocument(long docId, User user) {
         Document doc = documentService.getById(docId);
+        Status approved = statusRepository.findByName("APPROVED")
+                .orElseGet(() -> {
+                    Status newStatus = new Status();
+                    newStatus.setName("APPROVED");
+                    return statusRepository.save(newStatus);
+                });
 
-        doc.setStatus(new Status());
+        doc.setStatus(approved);
 
-        auditService.log("Document approved", user);
+        auditService.log("Document approved", doc, user);
 
-        return doc;
+        return documentRepository.save(doc);
     }
+
     public Document createDocument(Document document, User user) {
 
         accessControlService.checkCanCreate(user);
 
         Status draft = statusRepository.findByName("DRAFT")
-                .orElseThrow(() -> new RuntimeException("Status not found"));
+                .orElseGet(() -> {
+                    Status newStatus = new Status();
+                    newStatus.setName("DRAFT");
+                    return statusRepository.save(newStatus);
+                });
 
         document.setStatus(draft);
 
