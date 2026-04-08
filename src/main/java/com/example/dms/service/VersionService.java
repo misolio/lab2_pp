@@ -1,6 +1,5 @@
 package com.example.dms.service;
 
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.AuditLog;
 import com.example.dms.model.Document;
 import com.example.dms.model.User;
@@ -28,7 +27,7 @@ public class VersionService {
 
     public Version getById(long id) {
         return versionRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Version not found"));
+                .orElseThrow(() -> new RuntimeException("Version not found"));
     }
 
     public Version createVersion(Document doc, String content, User user) {

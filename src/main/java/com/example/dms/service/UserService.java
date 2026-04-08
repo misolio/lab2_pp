@@ -1,13 +1,11 @@
 package com.example.dms.service;
 
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.User;
 import com.example.dms.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,7 +23,7 @@ public class UserService {
 
     public User getById(long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
     public User create(User user) {

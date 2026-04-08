@@ -2,7 +2,6 @@ package com.example.dms.service;
 
 import com.example.dms.dto.status.StatusCreateDTO;
 import com.example.dms.dto.status.StatusUpdateDTO;
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.Status;
 import com.example.dms.repository.StatusRepository;
 import org.springframework.stereotype.Service;
@@ -25,7 +24,7 @@ public class StatusService {
 
     public Status getById(long id) {
         return statusRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Status not found"));
+                .orElseThrow(() -> new RuntimeException("Status not found"));
     }
 
     public Status create(StatusCreateDTO dto) {

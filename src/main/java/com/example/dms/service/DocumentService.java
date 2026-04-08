@@ -1,6 +1,5 @@
 package com.example.dms.service;
 
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.*;
 import com.example.dms.repository.DocumentRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ public class DocumentService {
 
     public Document getById(Long id) {
         return documentRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Document not found"));
+                .orElseThrow(() -> new RuntimeException("Document not found"));
     }
 
     public Document create(Document document) {

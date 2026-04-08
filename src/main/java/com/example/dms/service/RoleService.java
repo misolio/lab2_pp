@@ -1,6 +1,5 @@
 package com.example.dms.service;
 
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.Role;
 import com.example.dms.repository.RoleRepository;
 import org.springframework.stereotype.Service;
@@ -23,7 +22,7 @@ public class RoleService {
 
     public Role getById(long id) {
         return roleRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Role not found"));
+                .orElseThrow(() -> new RuntimeException("Role not found"));
     }
 
     public List<Role> getByIds(List<Long> roleIds) {
@@ -35,7 +34,7 @@ public class RoleService {
             List<Long> missingIds = roleIds.stream()
                     .filter(id -> !foundIds.contains(id))
                     .toList();
-            throw new NotFoundException("Roles not found for IDs: " + missingIds);
+            throw new RuntimeException("Roles not found for IDs: " + missingIds);
         }
 
         return roles;

@@ -1,6 +1,5 @@
 package com.example.dms.service;
 
-import com.example.dms.exception.NotFoundException;
 import com.example.dms.model.AuditLog;
 import com.example.dms.model.Document;
 import com.example.dms.model.User;
@@ -25,7 +24,7 @@ public class AuditService {
 
     public AuditLog getById(long id) {
         return auditRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("AuditLog not found"));
+                .orElseThrow(() -> new RuntimeException("AuditLog not found"));
     }
 
     public AuditLog create(AuditLog auditLog) {
