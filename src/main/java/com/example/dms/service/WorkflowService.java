@@ -31,9 +31,10 @@ public class WorkflowService {
         this.statusRepository = statusRepository;
         this.versionRepository = versionRepository;
     }
+
     public Document approveDocument(long docId, User user) {
         Document doc = documentService.getById(docId);
-        Status approved = statusRepository.findByName("APPROVED")
+        Status approved = statusRepository.findById(1L)
                 .orElseGet(() -> {
                     Status newStatus = new Status();
                     newStatus.setName("APPROVED");
@@ -51,7 +52,7 @@ public class WorkflowService {
 
         accessControlService.checkCanCreate(user);
 
-        Status draft = statusRepository.findByName("DRAFT")
+        Status draft = statusRepository.findById(1L)
                 .orElseGet(() -> {
                     Status newStatus = new Status();
                     newStatus.setName("DRAFT");

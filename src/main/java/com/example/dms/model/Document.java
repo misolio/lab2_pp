@@ -22,7 +22,7 @@ public class Document extends BaseEntity{
         this.createdAt = LocalDateTime.now();
     }
 
-    public Document(@NotBlank String title, @NotBlank String content, User author) {
+    public Document(@NotBlank String title, @NotBlank String content) {
         this.title = title;
         this.content = content;
         this.createdAt = LocalDateTime.now();

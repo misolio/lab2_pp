@@ -42,42 +42,4 @@ public class DocumentController {
         return ResponseEntity.status(201).body(service.create(document));
     }
 
-    @PutMapping("/{id}")
-    public Document update(@PathVariable long id, @RequestBody DocumentUpdateDTO dto) {
-        Document doc = service.getById(id);
-
-        if (dto.getTitle() != null && !dto.getTitle().isBlank()) {
-            doc.setTitle(dto.getTitle());
-        }
-
-        if (dto.getContent() != null && !dto.getContent().isBlank()) {
-            doc.setContent(dto.getContent());
-        }
-
-        if (dto.getStatusId() != null) {
-            Status status = statusService.getById(dto.getStatusId());
-            doc.setStatus(status);
-        }
-
-        return service.update(doc);
-    }
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable long id) {
-       Document document = service.getById(id);
-       service.delete(document);
-    }
-
-
-    @GetMapping("/query")
-    public List<Document> queryDocuments(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String title,
-            @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String order,
-            @RequestParam(required = false) Integer page,
-            @RequestParam(required = false) Integer size
-    ) {
-        return service.queryDocuments(status, title, sortBy, order, page, size);
-    }
 }

@@ -26,18 +26,4 @@ public class AuditController {
         return service.getById(id);
     }
 
-    @PutMapping ("/{id}")
-    public  AuditLog update (@PathVariable long id, @RequestBody AuditLog updatedAudit) {
-        AuditLog auditLog = service.getById(id);
-        if (updatedAudit.getAction() != null) {
-            auditLog.setAction(updatedAudit.getAction());
-        }
-        return service.update(auditLog);
-    }
-
-    @DeleteMapping ("/{id}")
-    public void delete(@PathVariable long id) {
-        AuditLog auditLog = service.getById(id);
-        service.delete(auditLog);
-    }
 }

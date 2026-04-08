@@ -49,9 +49,4 @@ public class VersionController {
         public void setUser(User user) { this.user = user; }
     }
 
-    @DeleteMapping ("/{id}")
-    public void delete(@PathVariable long id) {
-        Version version = service.getById(id);
-        service.delete(version);
-    }
 }
