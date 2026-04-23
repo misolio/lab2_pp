@@ -1,6 +1,7 @@
 package com.example.dms.service;
 
 import com.example.dms.dto.status.StatusCreateDTO;
+import com.example.dms.dto.status.StatusResponseDTO;
 import com.example.dms.dto.status.StatusUpdateDTO;
 import com.example.dms.model.Status;
 import com.example.dms.repository.StatusRepository;
@@ -17,69 +18,81 @@ public class StatusService {
         this.statusRepository = statusRepository;
     }
 
-
-    public List<Status> getAll() {
-        return statusRepository.findAll();
+    private StatusResponseDTO mapToResponse(Status status) {
+        return new StatusResponseDTO(status.getId(), status.getName());
     }
 
-    public Status getById(long id) {
-        return statusRepository.findById(id)
+    public List<StatusResponseDTO> getAll() {
+        return statusRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public StatusResponseDTO getById(long id) {
+        Status status = statusRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Status not found"));
+        return mapToResponse(status);
     }
 
-    public Status create(StatusCreateDTO dto) {
+    public StatusResponseDTO create(StatusCreateDTO dto) {
         Status status = new Status();
         status.setName(dto.getName());
-        return statusRepository.save(status);
+        return mapToResponse(statusRepository.save(status));
     }
 
-    public Status update(long id, StatusUpdateDTO dto) {
-        Status status = getById(id);
+    public StatusResponseDTO update(long id, StatusUpdateDTO dto) {
+        Status status = statusRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Status not found"));
 
         if (dto.getName() != null) {
             status.setName(dto.getName());
         }
 
-        return statusRepository.save(status);
+        return mapToResponse(statusRepository.save(status));
     }
 
-    public void delete(Status status) {
-        statusRepository.delete(status);
+    public void delete(long id) {
+        if (!statusRepository.existsById(id)) {
+            throw new RuntimeException("Status not found");
+        }
+        statusRepository.deleteById(id);
     }
-    public List<Status> filterStatuses(List<Status> statuses, String namePart) {
+
+    public List<StatusResponseDTO> queryStatuses(String namePart, String sortBy, String order, Integer page, Integer size) {
+        List<Status> statuses = statusRepository.findAll();
+
+        statuses = filterStatuses(statuses, namePart);
+        statuses = sortStatuses(statuses, sortBy, order);
+        statuses = paginateStatuses(statuses, page, size);
+
+        return statuses.stream().map(this::mapToResponse).toList();
+    }
+
+    private List<Status> filterStatuses(List<Status> statuses, String namePart) {
         if (namePart != null && !namePart.isBlank()) {
-            statuses = statuses.stream()
+            return statuses.stream()
                     .filter(s -> s.getName() != null && s.getName().toLowerCase().contains(namePart.toLowerCase()))
                     .toList();
         }
         return statuses;
     }
 
-    public List<Status> sortStatuses(List<Status> statuses, String sortBy, String order) {
-        Comparator<Status> comparator;
-        switch (sortBy) {
-            case "name" -> comparator = Comparator.comparing(Status::getName, String.CASE_INSENSITIVE_ORDER);
-            default -> comparator = Comparator.comparing(Status::getId);
-        }
+    private List<Status> sortStatuses(List<Status> statuses, String sortBy, String order) {
+        Comparator<Status> comparator = switch (sortBy) {
+            case "name" -> Comparator.comparing(Status::getName, String.CASE_INSENSITIVE_ORDER);
+            default -> Comparator.comparing(Status::getId);
+        };
         if ("desc".equalsIgnoreCase(order)) comparator = comparator.reversed();
         return statuses.stream().sorted(comparator).toList();
     }
 
-    public List<Status> paginateStatuses(List<Status> statuses, Integer page, Integer size) {
+    private List<Status> paginateStatuses(List<Status> statuses, Integer page, Integer size) {
         if (page != null && size != null) {
             int start = page * size;
-            int end = Math.min(start + size, statuses.size());
             if (start >= statuses.size()) return List.of();
+            int end = Math.min(start + size, statuses.size());
             return statuses.subList(start, end);
         }
-        return statuses;
-    }
-
-        public List<Status> queryStatuses(String namePart, String sortBy, String order, Integer page, Integer size) {
-        List<Status> statuses = statusRepository.findAll();
-        statuses = filterStatuses(statuses, namePart);
-        statuses = sortStatuses(statuses, sortBy, order);
-        statuses = paginateStatuses(statuses, page, size);
         return statuses;
     }
 }

@@ -1,11 +1,11 @@
 package com.example.dms.controller;
 
+import com.example.dms.dto.user.UserCreateDTO;
 import com.example.dms.dto.user.UserUpdateDTO;
-import com.example.dms.model.User;
-import com.example.dms.service.RoleService;
+import com.example.dms.dto.user.UserResponseDTO;
 import com.example.dms.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,55 +15,13 @@ import java.util.List;
 public class UserController {
 
     private final UserService service;
-    private final RoleService roleService;
 
-    public UserController(UserService service, RoleService roleService) {
+    public UserController(UserService service) {
         this.service = service;
-        this.roleService = roleService;
     }
 
     @GetMapping
-    public List<User> getAll() {
-        return service.getAll();
-    }
-
-    @GetMapping("/{id}")
-    public User getById(@PathVariable long id) {
-        return service.getById(id);
-    }
-
-    @PostMapping
-    public ResponseEntity<User> create(@Valid @RequestBody User user) {
-        return ResponseEntity.status(201).body(service.create(user));
-    }
-
-    @PutMapping("/{id}")
-    public User update(@PathVariable long id, @RequestBody UserUpdateDTO dto) {
-        User user = service.getById(id);
-
-        if (dto.getName() != null && !dto.getName().isBlank()) {
-            user.setName(dto.getName());
-        }
-
-        if (dto.getFullName() != null && !dto.getFullName().isBlank()) {
-            user.setFullName(dto.getFullName());
-        }
-
-        if (dto.getRoleIds() != null && !dto.getRoleIds().isEmpty()) {
-            user.setRoles(roleService.getByIds(dto.getRoleIds()));
-        }
-
-        return service.update(user);
-    }
-
-    @DeleteMapping ("/{id}")
-    public void delete(@PathVariable long id) {
-        User user = service.getById(id);
-        service.delete(user);
-    }
-
-    @GetMapping("/query")
-    public List<User> queryUsers(
+    public List<UserResponseDTO> getAll(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String fullName,
             @RequestParam(defaultValue = "id") String sortBy,
@@ -72,5 +30,27 @@ public class UserController {
             @RequestParam(required = false) Integer size
     ) {
         return service.queryUsers(name, fullName, sortBy, order, page, size);
+    }
+
+    @GetMapping("/{id}")
+    public UserResponseDTO getById(@PathVariable long id) {
+        return service.getById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponseDTO create(@Valid @RequestBody UserCreateDTO dto) {
+        return service.create(dto);
+    }
+
+    @PutMapping("/{id}")
+    public UserResponseDTO update(@PathVariable long id, @Valid @RequestBody UserUpdateDTO dto) {
+        return service.update(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable long id) {
+        service.delete(id);
     }
 }

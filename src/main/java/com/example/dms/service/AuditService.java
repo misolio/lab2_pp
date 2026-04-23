@@ -1,13 +1,18 @@
 package com.example.dms.service;
 
+import com.example.dms.dto.audit.AuditResponseDTO;
+import com.example.dms.dto.audit.AuditUpdateDTO;
+import com.example.dms.dto.document.DocumentResponseDTO;
 import com.example.dms.model.AuditLog;
 import com.example.dms.model.Document;
 import com.example.dms.model.User;
 import com.example.dms.model.Version;
 import com.example.dms.repository.AuditRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -18,41 +23,72 @@ public class AuditService {
         this.auditRepository = auditRepository;
     }
 
-    public List<AuditLog> getAll() {
-        return auditRepository.findAll();
+    private AuditResponseDTO mapToResponse(AuditLog audit) {
+        List<Long> versionIds = (audit.getVersions() != null)
+                ? audit.getVersions().stream().map(Version::getId).toList()
+                : new ArrayList<>();
+
+        return new AuditResponseDTO(
+                audit.getId(),
+                audit.getAction(),
+                audit.getTimestamp(),
+                audit.getUser() != null ? audit.getUser().getName() : "Unknown",
+                versionIds
+        );
     }
 
-    public AuditLog getById(long id) {
-        return auditRepository.findById(id)
+    public List<AuditResponseDTO> getAll() {
+        return auditRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public AuditResponseDTO getById(long id) {
+        AuditLog audit = auditRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("AuditLog not found"));
+        return mapToResponse(audit);
     }
 
-    public AuditLog create(AuditLog auditLog) {
-        return auditRepository.save(auditLog);
-    }
-
+    @Transactional
     public AuditLog log(String action, Document document, User user) {
         AuditLog audit = new AuditLog();
         audit.setAction(action);
         audit.setUser(user);
         audit.setDocument(document);
         audit.setTimestamp(LocalDateTime.now());
-
         return auditRepository.save(audit);
     }
 
-    public Version addVersion(AuditLog auditLog, String content, User user, int versionNumber, com.example.dms.model.Document document) {
-        Version version = new Version(versionNumber, content, user, auditLog, document);
+    @Transactional
+    public Version addVersion(AuditLog auditLog, String content) {
+        Version version = new Version();
+        version.setContent(content);
+        version.setDateTime(LocalDateTime.now()); // Це поле у тебе є
+        version.setAuditLog(auditLog);
+        version.setVersionNumber(0);
+
+        if (auditLog.getVersions() == null) {
+            auditLog.setVersions(new ArrayList<>());
+        }
         auditLog.getVersions().add(version);
+
         auditRepository.save(auditLog);
         return version;
     }
+    @Transactional
+    public AuditResponseDTO update(long id, AuditUpdateDTO dto) {
+        AuditLog audit = auditRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("AuditLog not found"));
 
-    public AuditLog update(AuditLog auditLog){
-        return auditRepository.save(auditLog);
+        if (dto.getAction() != null) {
+            audit.setAction(dto.getAction());
+        }
+
+        return mapToResponse(auditRepository.save(audit));
     }
 
-    public  void delete (AuditLog auditLog){
-        auditRepository.delete(auditLog);
+    public void delete(long id) {
+        auditRepository.deleteById(id);
     }
+
 }

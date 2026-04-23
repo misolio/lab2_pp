@@ -1,11 +1,13 @@
 package com.example.dms.service;
 
-import com.example.dms.model.AuditLog;
-import com.example.dms.model.Document;
-import com.example.dms.model.User;
-import com.example.dms.model.Version;
+import com.example.dms.dto.version.VersionCreateDTO;
+import com.example.dms.dto.version.VersionResponseDTO;
+import com.example.dms.model.*;
+import com.example.dms.repository.DocumentRepository;
+import com.example.dms.repository.UserRepository;
 import com.example.dms.repository.VersionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,39 +15,60 @@ import java.util.List;
 public class VersionService {
 
     private final VersionRepository versionRepository;
+    private final DocumentRepository documentRepository;
+    private final UserRepository userRepository; // Потрібен тільки для аудиту
     private final AuditService auditService;
 
-    public VersionService(VersionRepository versionRepository, AuditService auditService) {
+    public VersionService(VersionRepository versionRepository,
+                          DocumentRepository documentRepository,
+                          UserRepository userRepository,
+                          AuditService auditService) {
         this.versionRepository = versionRepository;
+        this.documentRepository = documentRepository;
+        this.userRepository = userRepository;
         this.auditService = auditService;
     }
 
-
-    public List<Version> getAll() {
-        return versionRepository.findAll();
+    private VersionResponseDTO mapToResponse(Version version) {
+        return new VersionResponseDTO(
+                version.getId(),
+                version.getContent(),
+                version.getVersionNumber(),
+                version.getAuditLog() != null ? version.getAuditLog().getId() : null
+        );
     }
 
-    public Version getById(long id) {
-        return versionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Version not found"));
-    }
+    @Transactional
+    public VersionResponseDTO create(VersionCreateDTO dto) {
+        Document doc = documentRepository.findById(dto.getDocumentId())
+                .orElseThrow(() -> new RuntimeException("Document not found"));
 
-    public Version createVersion(Document doc, String content, User user) {
+        User user = userRepository.findById(1L)
+                .orElseThrow(() -> new RuntimeException("Default User not found"));
+
         AuditLog auditLog = doc.getAuditLog();
         if (auditLog == null) {
             auditLog = auditService.log("Initial version created", doc, user);
             doc.setAuditLog(auditLog);
         }
 
-        int versionNumber = auditLog.getVersions().size() + 1;
+        int nextNumber = (auditLog.getVersions() != null) ? auditLog.getVersions().size() + 1 : 1;
 
-        Version version = auditService.addVersion(auditLog, content, user, versionNumber, doc);
+        Version version = auditService.addVersion(auditLog, dto.getContent());
 
-        versionRepository.save(version);
-
-        return version;
+        return mapToResponse(versionRepository.save(version));
     }
-    public void delete(Version version) {
-        versionRepository.delete(version);
+
+    public List<VersionResponseDTO> getAll() {
+        return versionRepository.findAll().stream().map(this::mapToResponse).toList();
+    }
+
+    public VersionResponseDTO getById(long id) {
+        return versionRepository.findById(id).map(this::mapToResponse)
+                .orElseThrow(() -> new RuntimeException("Version not found"));
+    }
+
+    public void delete(long id) {
+        versionRepository.deleteById(id);
     }
 }

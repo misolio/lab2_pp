@@ -1,7 +1,9 @@
 package com.example.dms.controller;
 
-import com.example.dms.model.AuditLog;
+import com.example.dms.dto.audit.AuditResponseDTO;
+import com.example.dms.dto.audit.AuditUpdateDTO;
 import com.example.dms.service.AuditService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,27 +19,23 @@ public class AuditController {
     }
 
     @GetMapping
-    public List<AuditLog> getAll() {
+    public List<AuditResponseDTO> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public AuditLog getById(@PathVariable long id) {
+    public AuditResponseDTO getById(@PathVariable long id) {
         return service.getById(id);
     }
 
-    @PutMapping ("/{id}")
-    public  AuditLog update (@PathVariable long id, @RequestBody AuditLog updatedAudit) {
-        AuditLog auditLog = service.getById(id);
-        if (updatedAudit.getAction() != null) {
-            auditLog.setAction(updatedAudit.getAction());
-        }
-        return service.update(auditLog);
+    @PutMapping("/{id}")
+    public AuditResponseDTO update(@PathVariable long id, @RequestBody AuditUpdateDTO dto) {
+        return service.update(id, dto);
     }
 
-    @DeleteMapping ("/{id}")
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {
-        AuditLog auditLog = service.getById(id);
-        service.delete(auditLog);
+        service.delete(id);
     }
 }

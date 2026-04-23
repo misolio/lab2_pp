@@ -1,42 +1,92 @@
 package com.example.dms.service;
 
-import com.example.dms.model.*;
+import com.example.dms.dto.document.DocumentCreateDTO;
+import com.example.dms.dto.document.DocumentResponseDTO;
+import com.example.dms.dto.document.DocumentUpdateDTO;
+import com.example.dms.model.Document;
+import com.example.dms.model.Status;
 import com.example.dms.repository.DocumentRepository;
+import com.example.dms.repository.StatusRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Comparator;
 import java.util.List;
+
 @Service
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
+    private final StatusRepository statusRepository;
 
-    public DocumentService(DocumentRepository documentRepository) {
+    public DocumentService(DocumentRepository documentRepository, StatusRepository statusRepository) {
         this.documentRepository = documentRepository;
+        this.statusRepository = statusRepository;
     }
 
-    public List<Document> getAll() {
-        return documentRepository.findAll();
+    private DocumentResponseDTO mapToResponse(Document doc) {
+        String name = (doc.getStatus() != null) ? doc.getStatus().getName() : "No Status";
+        return new DocumentResponseDTO(
+                doc.getId(),
+                doc.getTitle(),
+                doc.getContent(),
+                name,
+                doc.getCreatedAt()
+        );
     }
 
-    public Document getById(Long id) {
-        return documentRepository.findById(id)
+    public List<DocumentResponseDTO> getAll() {
+        return documentRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    public DocumentResponseDTO getById(Long id) {
+        Document doc = documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
+        return mapToResponse(doc);
     }
 
-    public Document create(Document document) {
-        return documentRepository.save(document);
+    public DocumentResponseDTO create(DocumentCreateDTO dto) {
+        Document doc = new Document();
+        doc.setTitle(dto.getTitle());
+        doc.setContent(dto.getContent());
+
+        if (dto.getStatusId() != null) {
+            Status status = statusRepository.findById(dto.getStatusId())
+                    .orElseThrow(() -> new RuntimeException("Status not found"));
+            doc.setStatus(status);
+        }
+
+        return mapToResponse(documentRepository.save(doc));
     }
 
-    public Document update(Document document) {
-        return documentRepository.save(document);
+    public DocumentResponseDTO update(Long id, DocumentUpdateDTO dto) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        if (dto.getTitle() != null) doc.setTitle(dto.getTitle());
+        if (dto.getContent() != null) doc.setContent(dto.getContent());
+
+        if (dto.getStatusId() != null) {
+            Status status = statusRepository.findById(dto.getStatusId())
+                    .orElseThrow(() -> new RuntimeException("Status not found"));
+            doc.setStatus(status);
+        }
+
+        return mapToResponse(documentRepository.save(doc));
     }
 
-    public void delete(Document document) {
-        documentRepository.delete(document);
+    public void delete(Long id) {
+        if (!documentRepository.existsById(id)) {
+            throw new RuntimeException("Document not found");
+        }
+        documentRepository.deleteById(id);
     }
 
-    public List<Document> filterDocuments(List<Document> docs, String statusName, String titlePart) {
+
+    public List<DocumentResponseDTO> queryDocuments(String statusName, String titlePart, String sortBy, String order, Integer page, Integer size) {
+        List<Document> docs = documentRepository.findAll();
+
         if (statusName != null && !statusName.isBlank()) {
             docs = docs.stream()
                     .filter(d -> d.getStatus() != null && d.getStatus().getName().equalsIgnoreCase(statusName))
@@ -47,35 +97,24 @@ public class DocumentService {
                     .filter(d -> d.getTitle() != null && d.getTitle().toLowerCase().contains(titlePart.toLowerCase()))
                     .toList();
         }
-        return docs;
-    }
 
-    public List<Document> sortDocuments(List<Document> docs, String sortBy, String order) {
-        Comparator<Document> comparator;
-        switch (sortBy) {
-            case "title" -> comparator = Comparator.comparing(Document::getTitle, String.CASE_INSENSITIVE_ORDER);
-            case "createdAt" -> comparator = Comparator.comparing(Document::getCreatedAt);
-            default -> comparator = Comparator.comparing(Document::getId);
-        }
+        Comparator<Document> comparator = switch (sortBy) {
+            case "title" -> Comparator.comparing(Document::getTitle, String.CASE_INSENSITIVE_ORDER);
+            default -> Comparator.comparing(Document::getId);
+        };
         if ("desc".equalsIgnoreCase(order)) comparator = comparator.reversed();
-        return docs.stream().sorted(comparator).toList();
-    }
+        docs = docs.stream().sorted(comparator).toList();
 
-    public List<Document> paginateDocuments(List<Document> docs, Integer page, Integer size) {
         if (page != null && size != null) {
-            int start = page * size;
+            int start = Math.min(page * size, docs.size());
             int end = Math.min(start + size, docs.size());
-            if (start >= docs.size()) return List.of();
-            return docs.subList(start, end);
+            docs = docs.subList(start, end);
         }
-        return docs;
-    }
 
-    public List<Document> queryDocuments(String statusName, String titlePart, String sortBy, String order, Integer page, Integer size) {
-        List<Document> docs = documentRepository.findAll();
-        docs = filterDocuments(docs, statusName, titlePart);
-        docs = sortDocuments(docs, sortBy, order);
-        docs = paginateDocuments(docs, page, size);
-        return docs;
+        return docs.stream().map(this::mapToResponse).toList();
+    }
+    public Document getByIdEntity(Long id) {
+        return documentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
     }
 }

@@ -1,9 +1,11 @@
 package com.example.dms.controller;
 
-import com.example.dms.model.Role;
+import com.example.dms.dto.role.RoleCreateDTO;
+import com.example.dms.dto.role.RoleResponseDTO;
+import com.example.dms.dto.role.RoleUpdateDTO;
 import com.example.dms.service.RoleService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,37 +21,7 @@ public class RoleController {
     }
 
     @GetMapping
-    public List<Role> getAll() {
-        return service.getAll();
-    }
-
-    @GetMapping("/{id}")
-    public Role getById(@PathVariable long id) {
-        return service.getById(id);
-    }
-
-    @PostMapping
-    public ResponseEntity<Role> create(@Valid @RequestBody Role role) {
-        return ResponseEntity.status(201).body(service.create(role));
-    }
-
-    @PutMapping ("/{id}")
-    public Role update(@PathVariable long id, @RequestBody Role updateRole) {
-        Role role = service.getById(id);
-        if (updateRole.getName() != null) {
-            role.setName(updateRole.getName());
-        }
-        return service.update(role);
-    }
-
-    @DeleteMapping ("/{id}")
-    public void delete(@PathVariable long id){
-        Role role = service.getById(id);
-        service.delete(role);
-    }
-
-    @GetMapping("/query")
-    public List<Role> queryRoles(
+    public List<RoleResponseDTO> getAll(
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String order,
@@ -57,5 +29,27 @@ public class RoleController {
             @RequestParam(required = false) Integer size
     ) {
         return service.queryRoles(name, sortBy, order, page, size);
+    }
+
+    @GetMapping("/{id}")
+    public RoleResponseDTO getById(@PathVariable long id) {
+        return service.getById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RoleResponseDTO create(@Valid @RequestBody RoleCreateDTO dto) {
+        return service.create(dto);
+    }
+
+    @PutMapping("/{id}")
+    public RoleResponseDTO update(@PathVariable long id, @Valid @RequestBody RoleUpdateDTO dto) {
+        return service.update(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable long id) {
+        service.delete(id);
     }
 }

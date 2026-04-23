@@ -46,4 +46,5 @@ public class Version extends BaseEntity {
     public void setDateTime(LocalDateTime dateTime) { this.dateTime = dateTime; }
 
     public void setAuditLog(AuditLog auditLog) { this.auditLog = auditLog; }
+
 }

@@ -1,9 +1,13 @@
 package com.example.dms.controller;
 
+import com.example.dms.dto.document.DocumentCreateDTO;
+import com.example.dms.dto.document.DocumentResponseDTO;
+import com.example.dms.dto.document.DocumentUpdateDTO; // Не забудь створити це DTO
 import com.example.dms.model.Document;
 import com.example.dms.model.User;
 import com.example.dms.service.WorkflowService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,16 +21,31 @@ public class WorkflowController {
     }
 
     @PostMapping("/create")
-    public Document createDocument(@Valid @RequestBody Document document) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public DocumentResponseDTO createDocument(@Valid @RequestBody DocumentCreateDTO dto) {
         User user = new User();
-        user.setId(1L);
+        user.setId(1L); // Заглушка
+
+        Document document = new Document();
+        document.setTitle(dto.getTitle());
+        document.setContent(dto.getContent());
 
         return workflowService.createDocument(document, user);
     }
 
-    @PostMapping ("/{id}/approve")
-    public Document approve(@PathVariable Long id) {
+    @PutMapping("/{id}/update")
+    public DocumentResponseDTO updateDocument(
+            @PathVariable Long id,
+            @Valid @RequestBody DocumentUpdateDTO dto) {
 
+        User user = new User();
+        user.setId(1L); // Заглушка
+
+        return workflowService.updateDocument(id, dto.getContent(), user);
+    }
+
+    @PostMapping("/{id}/approve")
+    public DocumentResponseDTO approve(@PathVariable Long id) {
         User user = new User();
         user.setId(1L);
 
